@@ -13,16 +13,86 @@ enum UserStatus {
   DELETED
 }
 
+enum CollegeType {
+  UNIVERSITY
+  INSTITUTE
+  COLLEGE
+  OTHER
+}
+
+enum CollegeVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+  REVERIFY_REQUIRED
+}
+
+enum VerificationMethod {
+  EMAIL_DOMAIN
+  INSTITUTIONAL_WORKFLOW
+}
+
 model User {
   id           String     @id @default(uuid()) @db.Uuid
   email        String     @unique @db.VarChar(320)
   passwordHash String     @map("password_hash") @db.VarChar(255)
   status       UserStatus @default(ACTIVE)
+  ageEligibilityConfirmedAt DateTime? @map("age_eligibility_confirmed_at")
   profile      Profile?
+  collegeVerification CollegeVerification?
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+model College {
+  id            String                @id @default(uuid()) @db.Uuid
+  officialName  String                @unique @map("official_name") @db.VarChar(200)
+  shortName     String?               @map("short_name") @db.VarChar(80)
+  type          CollegeType
+  city          String                @db.VarChar(100)
+  state         String                @db.VarChar(100)
+  countryCode   String                @default("IN") @map("country_code") @db.Char(2)
+  isActive      Boolean               @default(true) @map("is_active")
+  domains       CollegeDomain[]
+  verifications CollegeVerification[]
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@index([countryCode, isActive])
+  @@map("colleges")
+}
+
+model CollegeDomain {
+  id        String   @id @default(uuid()) @db.Uuid
+  collegeId String   @map("college_id") @db.Uuid
+  domain    String   @unique @db.VarChar(255)
+  isActive  Boolean  @default(true) @map("is_active")
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([collegeId, isActive])
+  @@map("college_domains")
+}
+
+model CollegeVerification {
+  id        String                   @id @default(uuid()) @db.Uuid
+  userId    String                   @unique @map("user_id") @db.Uuid
+  collegeId String                   @map("college_id") @db.Uuid
+  status    CollegeVerificationStatus @default(UNVERIFIED)
+  method    VerificationMethod?      
+  expiresAt DateTime?                @map("expires_at")
+  verifiedAt DateTime?               @map("verified_at")
+  createdAt DateTime                 @default(now()) @map("created_at")
+  updatedAt DateTime                 @updatedAt @map("updated_at")
+  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college   College                  @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+
+  @@index([collegeId, status])
+  @@map("college_verifications")
 }
 
 model Profile {

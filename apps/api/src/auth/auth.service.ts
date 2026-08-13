@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,13 +20,19 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterDto): Promise<AuthResult> {
+    this.assertAdult(input.dateOfBirth);
     const email = input.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new ConflictException('An account already exists for this email');
 
     const passwordHash = await bcrypt.hash(input.password, 12);
     const user = await this.prisma.user.create({
-      data: { email, passwordHash, profile: { create: {} } },
+      data: {
+        email,
+        passwordHash,
+        ageEligibilityConfirmedAt: new Date(),
+        profile: { create: { dateOfBirth: input.dateOfBirth } },
+      },
     });
     return {
       user: { id: user.id, email: user.email },
@@ -47,5 +58,12 @@ export class AuthService {
 
   private sign(id: string, email: string) {
     return this.jwt.signAsync({ sub: id, email });
+  }
+
+  private assertAdult(dateOfBirth: Date) {
+    const today = new Date();
+    const cutoff = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+    if (dateOfBirth > cutoff)
+      throw new BadRequestException('Campusly is available to people aged 18 and over');
   }
 }

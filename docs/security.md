@@ -1,6 +1,6 @@
 # Campusly security and safety
 
-Campusly is 18+. The backend must record an affirmative age-eligibility confirmation at onboarding and validate date of birth when collected; a client-only checkbox is insufficient. An account may authenticate while remaining age-ineligible, college-unverified, hidden, or otherwise ineligible for discovery.
+Campusly is 18+. Registration now requires an affirmative age-eligibility confirmation and date of birth; the backend rejects applicants under 18. A client-only checkbox is insufficient. An account may authenticate while remaining college-unverified, hidden, or otherwise ineligible for discovery.
 
 The existing auth foundation uses bcrypt (12 rounds), a server-only JWT secret, HTTP-only `SameSite=Lax` session cookies, account-status checks, validation pipes, narrow CORS, and baseline throttling. Before public launch it still requires email verification, password reset, CSRF protections appropriate to cookies, session rotation/revocation, stronger per-route rate limits, integration tests, and audit-safe logging.
 
