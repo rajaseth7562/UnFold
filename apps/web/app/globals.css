@@ -1,0 +1,132 @@
+:root {
+  --ink: #1f2023;
+  --muted: #65616a;
+  --paper: #fffdf9;
+  --pink: #e55978;
+  --lilac: #f3e9f6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.nav {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 28px;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+.brand span {
+  color: var(--pink);
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+}
+.hero {
+  min-height: 530px;
+  padding: 125px 28px 80px;
+  max-width: 900px;
+  margin: auto;
+  text-align: center;
+}
+.eyebrow {
+  color: var(--pink);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(46px, 7vw, 78px);
+  letter-spacing: -4px;
+  line-height: 0.98;
+  margin: 18px auto;
+  max-width: 750px;
+}
+.lede {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 550px;
+  margin: 0 auto;
+}
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: 36px;
+  font-weight: 600;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #e7dfe4;
+  max-width: 1104px;
+  margin: 0 auto 48px;
+}
+.steps article {
+  background: var(--lilac);
+  padding: 42px 36px;
+  min-height: 220px;
+}
+.steps b {
+  color: var(--pink);
+  font-size: 13px;
+}
+.steps h2 {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  margin: 35px 0 8px;
+}
+.steps p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .nav {
+    padding: 0 18px;
+  }
+  .nav-actions > a:first-child {
+    display: none;
+  }
+  .nav-actions {
+    gap: 12px;
+  }
+  .hero {
+    padding-top: 78px;
+  }
+  .hero-actions {
+    flex-direction: column;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    margin: 0 18px 30px;
+  }
+  .steps article {
+    min-height: auto;
+    padding: 30px;
+  }
+}

@@ -1,0 +1,11 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Intentionally empty at milestone one. The proposed relational schema is documented in ../../docs/database.md.
+// Models will be introduced via reviewed migrations, beginning with User and Profile.

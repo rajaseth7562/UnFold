@@ -1,0 +1,23 @@
+{
+  "name": "dating-platform",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @dating/web --filter @dating/api dev",
+    "build": "pnpm --filter @dating/web build && pnpm --filter @dating/api build",
+    "lint": "pnpm --filter @dating/web lint && pnpm --filter @dating/api lint",
+    "typecheck": "pnpm --filter @dating/ui exec tsc --noEmit && pnpm --filter @dating/web typecheck && pnpm --filter @dating/api typecheck",
+    "test": "pnpm --filter @dating/api test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @dating/api prisma:generate",
+    "db:migrate": "pnpm --filter @dating/api prisma:migrate"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}
