@@ -32,6 +32,7 @@ export class AuthService {
         passwordHash,
         ageEligibilityConfirmedAt: new Date(),
         profile: { create: { dateOfBirth: input.dateOfBirth } },
+        privacySettings: { create: {} },
       },
     });
     return {

@@ -7,6 +7,7 @@ import { CollegesModule } from './colleges/colleges.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
+import { PrivacyModule } from './privacy/privacy.module';
 import { VerificationModule } from './verification/verification.module';
 
 @Module({
@@ -17,6 +18,7 @@ import { VerificationModule } from './verification/verification.module';
     AuthModule,
     CollegesModule,
     ProfilesModule,
+    PrivacyModule,
     VerificationModule,
     HealthModule,
   ],

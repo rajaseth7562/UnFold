@@ -42,10 +42,24 @@ model User {
   ageEligibilityConfirmedAt DateTime? @map("age_eligibility_confirmed_at")
   profile      Profile?
   collegeVerification CollegeVerification?
+  privacySettings PrivacySettings?
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+model PrivacySettings {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String   @unique @map("user_id") @db.Uuid
+  discoveryEnabled     Boolean  @default(false) @map("discovery_enabled")
+  myCampusVisible      Boolean  @default(true) @map("my_campus_visible")
+  exploreIndiaVisible  Boolean  @default(false) @map("explore_india_visible")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("privacy_settings")
 }
 
 model College {
