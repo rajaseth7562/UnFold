@@ -12,6 +12,7 @@ export default [
       parser: tsParser,
       globals: {
         process: 'readonly',
+        Buffer: 'readonly',
         describe: 'readonly',
         it: 'readonly',
         expect: 'readonly',
