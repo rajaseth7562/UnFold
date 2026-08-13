@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Mingle — Meaningful connections',
-  description: 'A thoughtful place to meet people.',
+  title: 'Campusly — Meet people from your campus',
+  description: 'A campus-first social connection platform for students in India.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

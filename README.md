@@ -1,6 +1,6 @@
-# Dating Platform
+# Campusly
 
-A modular-monolith foundation for a shared web, mobile, and API dating product. The existing AQI project in the parent directory is intentionally untouched.
+A campus-first social connection platform for students at Indian colleges and institutes. Campusly supports friendship, social discovery, and dating without promising a romantic outcome. The existing AQI project in the parent directory is intentionally untouched.
 
 ## Prerequisites
 

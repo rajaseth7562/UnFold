@@ -6,10 +6,10 @@ export default function HomePage() {
     <main>
       <nav className="nav" aria-label="Primary navigation">
         <Link className="brand" href="/">
-          mingle<span>•</span>
+          campusly<span>•</span>
         </Link>
         <div className="nav-actions">
-          <a href="#how-it-works">How it works</a>
+          <a href="#how-it-works">Campus life</a>
           <Button href="/login" variant="ghost">
             Log in
           </Button>
@@ -17,11 +17,11 @@ export default function HomePage() {
         </div>
       </nav>
       <section className="hero">
-        <p className="eyebrow">A better way to connect</p>
-        <h1>Meet someone worth getting to know.</h1>
+        <p className="eyebrow">Your campus. Your people.</p>
+        <h1>Meet people from your campus.</h1>
         <p className="lede">
-          Mingle is a considered space for real conversations, shared interests, and connections
-          that feel natural.
+          Campusly helps students discover new friends, connections, and maybe something
+          more—starting with the people around you.
         </p>
         <div className="hero-actions">
           <Button href="/signup">Create your profile</Button>
@@ -30,21 +30,21 @@ export default function HomePage() {
           </a>
         </div>
       </section>
-      <section id="how-it-works" className="steps" aria-label="How Mingle works">
+      <section id="how-it-works" className="steps" aria-label="How Campusly works">
         <article>
           <b>01</b>
-          <h2>Be yourself</h2>
-          <p>Build a profile that shows who you are beyond a photo.</p>
+          <h2>Join your campus</h2>
+          <p>Build a profile around your college life, interests, and what matters to you.</p>
         </article>
         <article>
           <b>02</b>
-          <h2>Discover deliberately</h2>
-          <p>Find people whose values and interests fit yours.</p>
+          <h2>Discover your people</h2>
+          <p>Start with verified students from your own campus and shared interests.</p>
         </article>
         <article>
           <b>03</b>
-          <h2>Start something real</h2>
-          <p>Match when the feeling is mutual and take it from there.</p>
+          <h2>Make a connection</h2>
+          <p>Connect when the interest is mutual, whether it is friendship or more.</p>
         </article>
       </section>
     </main>

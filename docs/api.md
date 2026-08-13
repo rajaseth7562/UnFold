@@ -1,7 +1,7 @@
 # API conventions
 
-All public application endpoints are versioned beneath `/api/v1`. The implemented endpoint is `GET /api/v1/health`, returning `200` and `{ "data": { "status": "ok", "service": "api" } }`.
+Public APIs are versioned under `/api/v1`. Successful responses use `{ "data": ... }`; list responses add cursor metadata. Validation errors use `{ "error": { "code", "message", "details" } }`. Cursor pagination, filter allow-lists, strict request DTOs, authentication guards, and object-level authorization are standard for every future module.
 
-Future successful responses use `{ "data": ... }`; list responses add `{ "meta": { "cursor", "hasMore" } }`. Validation errors use `{ "error": { "code", "message", "details" } }`. Nest's global validation pipe strips unknown fields and rejects unexpected input. Cursor pagination is preferred; filtering/sorting must be explicitly allow-listed.
+Implemented and drafted endpoints are `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /profile`, and `PATCH /profile`. The drafted session design uses an HTTP-only cookie and protected routes operate only on the authenticated owner; it has not yet been fully verified against a running database.
 
-Authentication guards, ownership checks, and role guards will be applied at controller boundaries. Planned routes include `/auth`, `/profile`, `/discover`, `/likes`, `/matches`, `/conversations`, and `/notifications`; their presence in this document does not mean they are implemented.
+Planned Campusly endpoints are grouped by module rather than exposing internal data models: `/colleges` for searchable Indian institutes, `/college-verifications` for a user's claim and verification state, `/onboarding` for age confirmation and academic/profile setup, `/discover?scope=my-campus|explore-india`, `/connections`, `/matches`, `/conversations`, `/notifications`, `/blocks`, and `/reports`. `explore-india` is the only cross-campus scope; no global or international scope will be introduced.
