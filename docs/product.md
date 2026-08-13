@@ -1,19 +1,13 @@
 # Campusly product direction
 
-Campusly is a campus-first social connection platform for students at colleges and institutes in India. Its purpose is simple: **meet people from your campus**. It supports friendship, social discovery, and potential dating without claiming to find a soulmate or guarantee a relationship. The guiding idea is: **Friends. Connections. Maybe something more.**
+Campusly is a campus-first social connection platform for students at Indian colleges and institutes: **meet people from your campus**. It supports friendship, social discovery, and maybe something more—not guaranteed romantic outcomes. The platform is initially 18+ and its core experience remains free.
 
-The initial audience is students aged 18 and over. The core free experience includes account creation, college verification, a basic profile, campus discovery, connections, matching, and messaging. Premium features, if introduced later, may enhance controls but will not gate these fundamentals.
+## Verification and privacy
+
+Campusly separately establishes account control, age eligibility, a claimed college, college-verification status, visibility, and discovery eligibility. Students select a curated institution. Preferred verification is control of an institution-approved email domain; institution-specific enrollment workflows may later be added and LinkedIn is optional supporting evidence only. Verification may expire and require reverification.
+
+Users see a simple **Campus Verified** badge. They never see another user's institutional email, verification code, method, identifier, documents, timestamps, or internal review outcome. Public profiles may show chosen name, computed age, photos, college and badge, selected academic information, interests, bio, and connection intent. Authentication data, date of birth, contact information, verification evidence, precise location, timetable/hostel information, and moderation data remain private.
 
 ## Discovery
 
-**My Campus** is the default scope and shows verified students from the user's own verified primary college or institute. **Explore India** is an optional broader scope for verified students at participating Indian institutions. Campusly does not offer global or international discovery in the current product.
-
-## College identity and verification
-
-College is a first-class identity and discovery attribute, not free-form profile text. A student can claim a college, program, academic year or batch, but a claim is distinct from verification. The product will support institution-domain verification and extensible institute-specific workflows while minimizing sensitive data. Public profiles show a suitable verified state only.
-
-## Connections, safety, and future platforms
-
-Discovery, interest, mutual connection, and messaging are separate stages. A mutual connection can represent friendship, social connection, dating, or openness to seeing where things go. Blocking, reporting, privacy, moderation, and backend authorization are core safety requirements.
-
-The same Campusly API will serve the web app and a future Flutter Android/iOS application. AI will later assist profile writing, moderation, recommendations, and conversation prompts through a backend abstraction; it will not control authorization or safety-critical decisions.
+My Campus is the default: eligible, visible, verified students of the viewer's verified campus. Explore India is opt-in and restricted to eligible verified students at participating Indian institutions. Neither mode is a student directory. Verification alone never forces discoverability.

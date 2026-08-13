@@ -32,7 +32,7 @@ export class AuthController {
   @HttpCode(204)
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
-    response.clearCookie('mingle_session', {
+    response.clearCookie('campusly_session', {
       httpOnly: true,
       sameSite: 'lax',
       secure: this.isProduction(),
@@ -46,7 +46,7 @@ export class AuthController {
   }
 
   private setSession(response: Response, token: string) {
-    response.cookie('mingle_session', token, {
+    response.cookie('campusly_session', token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: this.isProduction(),

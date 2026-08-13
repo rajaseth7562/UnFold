@@ -9,7 +9,7 @@ import { AuthenticatedUser } from './current-user.decorator';
 type JwtPayload = { sub: string; email: string };
 
 const cookieExtractor = (request: Request): string | null =>
-  request?.cookies?.mingle_session ?? null;
+  request?.cookies?.campusly_session ?? null;
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
