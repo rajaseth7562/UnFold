@@ -1,15 +1,30 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { ProfilePresenter } from './profile.presenter';
 
 @Injectable()
 export class ProfilesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly presenter: ProfilePresenter,
+  ) {}
 
   async getMine(userId: string) {
-    const profile = await this.prisma.profile.findUnique({ where: { userId } });
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId },
+      select: {
+        displayName: true,
+        dateOfBirth: true,
+        courseProgram: true,
+        academicYear: true,
+        bio: true,
+        interests: true,
+        connectionIntents: true,
+      },
+    });
     if (!profile) throw new NotFoundException('Profile not found');
-    return profile;
+    return this.presenter.toOwn(profile);
   }
 
   async updateMine(userId: string, input: UpdateProfileDto) {
@@ -20,9 +35,41 @@ export class ProfilesService {
         displayName: input.displayName?.trim(),
         dateOfBirth: input.dateOfBirth,
         bio: input.bio?.trim(),
+        courseProgram: input.courseProgram?.trim(),
+        academicYear: input.academicYear,
+        interests: input.interests?.map((interest) => interest.trim()).filter(Boolean),
+        connectionIntents: input.connectionIntents,
       },
     });
-    return profile;
+    return this.presenter.toOwn(profile);
+  }
+
+  async getPublic(viewerUserId: string, targetUserId: string) {
+    if (viewerUserId === targetUserId) throw new NotFoundException('Public profile not found');
+    const user = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: {
+        profile: {
+          select: {
+            displayName: true,
+            dateOfBirth: true,
+            courseProgram: true,
+            academicYear: true,
+            bio: true,
+            interests: true,
+            connectionIntents: true,
+          },
+        },
+        privacySettings: { select: { discoveryEnabled: true } },
+        collegeVerification: {
+          select: { status: true, college: { select: { officialName: true } } },
+        },
+      },
+    });
+    if (!user?.profile || !user.privacySettings?.discoveryEnabled) {
+      throw new NotFoundException('Public profile not found');
+    }
+    return this.presenter.toPublic(user);
   }
 
   private assertAdult(dateOfBirth: Date) {
