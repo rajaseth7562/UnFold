@@ -16,6 +16,7 @@ export default [
         describe: 'readonly',
         it: 'readonly',
         expect: 'readonly',
+        jest: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },
