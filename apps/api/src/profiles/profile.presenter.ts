@@ -1,6 +1,7 @@
 type PublicProfileSource = {
   profile: {
     displayName: string | null;
+    profilePhotoId: string | null;
     dateOfBirth: Date | null;
     courseProgram: string | null;
     academicYear: number | null;
@@ -16,11 +17,16 @@ type PublicProfileSource = {
 
 type OwnProfileSource = PublicProfileSource['profile'];
 
+type OwnerSource = PublicProfileSource & {
+  privacySettings: { discoveryEnabled: boolean; exploreIndiaVisible: boolean } | null;
+};
+
 export class ProfilePresenter {
   toOwn(source: OwnProfileSource) {
     if (!source) return null;
     return {
       displayName: source.displayName,
+      profilePhotoId: source.profilePhotoId,
       dateOfBirth: source.dateOfBirth,
       courseProgram: source.courseProgram,
       academicYear: source.academicYear,
@@ -30,11 +36,46 @@ export class ProfilePresenter {
     };
   }
 
+  toOwner(source: OwnerSource) {
+    const profile = this.toOwn(source.profile);
+    if (!profile) return null;
+    const verified = source.collegeVerification?.status === 'VERIFIED';
+    const completed = [
+      ['displayName', Boolean(profile.displayName?.trim())],
+      ['profilePhoto', Boolean(profile.profilePhotoId)],
+      ['verifiedCollege', verified],
+      ['courseProgram', Boolean(profile.courseProgram?.trim())],
+      ['academicYear', profile.academicYear !== null],
+      ['interests', profile.interests.length >= 3],
+      ['connectionIntents', profile.connectionIntents.length >= 1],
+      ['discoveryPreference', Boolean(source.privacySettings)],
+    ] as const;
+    const missing = completed.filter(([, complete]) => !complete).map(([field]) => field);
+    return {
+      ...profile,
+      college: {
+        name: verified ? (source.collegeVerification?.college.officialName ?? null) : null,
+        isVerified: verified,
+      },
+      discoveryPreference: !source.privacySettings?.discoveryEnabled
+        ? 'PAUSED'
+        : source.privacySettings.exploreIndiaVisible
+          ? 'INDIA'
+          : 'CAMPUS',
+      completion: {
+        percentage: Math.round(((completed.length - missing.length) / completed.length) * 100),
+        isComplete: missing.length === 0,
+        missing,
+      },
+    };
+  }
+
   toPublic(source: PublicProfileSource) {
     if (!source.profile) return null;
     const verified = source.collegeVerification?.status === 'VERIFIED';
     return {
       displayName: source.profile.displayName,
+      profilePhotoId: source.profile.profilePhotoId,
       age: source.profile.dateOfBirth ? this.ageFromDateOfBirth(source.profile.dateOfBirth) : null,
       collegeName: verified ? (source.collegeVerification?.college.officialName ?? null) : null,
       isCampusVerified: verified,

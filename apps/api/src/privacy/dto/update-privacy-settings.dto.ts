@@ -1,6 +1,13 @@
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
+
+export const DISCOVERY_PREFERENCES = ['CAMPUS', 'INDIA', 'PAUSED'] as const;
+export type DiscoveryPreference = (typeof DISCOVERY_PREFERENCES)[number];
 
 export class UpdatePrivacySettingsDto {
+  @IsOptional()
+  @IsEnum(DISCOVERY_PREFERENCES)
+  discoveryPreference?: DiscoveryPreference;
+
   @IsOptional()
   @IsBoolean()
   discoveryEnabled?: boolean;

@@ -5,6 +5,7 @@ describe('ProfilePresenter', () => {
   const source = {
     profile: {
       displayName: 'Aarav',
+      profilePhotoId: 'AVATAR_CORAL',
       dateOfBirth: new Date('2003-01-01'),
       courseProgram: 'Computer Science',
       academicYear: 3,
@@ -32,6 +33,7 @@ describe('ProfilePresenter', () => {
     );
     expect(Object.keys(publicProfile ?? {})).toEqual([
       'displayName',
+      'profilePhotoId',
       'age',
       'collegeName',
       'isCampusVerified',
@@ -68,5 +70,20 @@ describe('ProfilePresenter', () => {
       collegeVerification: { ...source.collegeVerification, status: 'PENDING' },
     });
     expect(publicProfile).toMatchObject({ isCampusVerified: false, collegeName: null });
+  });
+
+  it('derives completion and missing fields on the server', () => {
+    const owner = presenter.toOwner({
+      ...source,
+      profile: { ...source.profile, profilePhotoId: null, interests: ['Music'] },
+      privacySettings: { discoveryEnabled: false, exploreIndiaVisible: false },
+    });
+    expect(owner?.completion).toEqual(
+      expect.objectContaining({ percentage: 75, isComplete: false }),
+    );
+    expect(owner?.completion.missing).toEqual(
+      expect.arrayContaining(['profilePhoto', 'interests']),
+    );
+    expect(owner).toHaveProperty('discoveryPreference', 'PAUSED');
   });
 });

@@ -108,8 +108,13 @@ describe('VerificationService integrity', () => {
 
   it('accepts the newest code for College A after a resend', async () => {
     const { service, prisma } = createService();
-    prisma.collegeVerification.findUnique.mockResolvedValue({ id: 'claim-a', collegeId: 'college-a' });
-    prisma.verificationAttempt.findFirst.mockResolvedValue(await activeAttempt({ id: 'attempt-b' }));
+    prisma.collegeVerification.findUnique.mockResolvedValue({
+      id: 'claim-a',
+      collegeId: 'college-a',
+    });
+    prisma.verificationAttempt.findFirst.mockResolvedValue(
+      await activeAttempt({ id: 'attempt-b' }),
+    );
     prisma.verificationAttempt.update.mockResolvedValue({});
     prisma.collegeVerification.update.mockResolvedValue({});
     prisma.$transaction.mockResolvedValue([]);

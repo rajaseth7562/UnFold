@@ -1,9 +1,14 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsDate,
   IsEnum,
+  IsIn,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Max,
@@ -12,12 +17,28 @@ import {
   MinLength,
 } from 'class-validator';
 
+export const PROFILE_PHOTO_IDS = [
+  'AVATAR_CORAL',
+  'AVATAR_LILAC',
+  'AVATAR_MINT',
+  'AVATAR_SKY',
+  'AVATAR_SUN',
+  'AVATAR_PEACH',
+] as const;
+
+export type ProfilePhotoId = (typeof PROFILE_PHOTO_IDS)[number];
+
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MinLength(1)
   @MaxLength(80)
   displayName?: string;
+
+  @IsOptional()
+  @IsIn(PROFILE_PHOTO_IDS)
+  profilePhotoId?: ProfilePhotoId;
 
   @IsOptional()
   @Type(() => Date)
@@ -42,12 +63,17 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(3)
+  @ArrayMaxSize(8)
+  @ArrayUnique()
   @IsString({ each: true })
   @MaxLength(50, { each: true })
   interests?: string[];
 
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
   @IsEnum(['FRIENDSHIP', 'DATING', 'NEW_CONNECTIONS', 'OPEN_TO_SEEING_WHERE_IT_GOES'], {
     each: true,
   })

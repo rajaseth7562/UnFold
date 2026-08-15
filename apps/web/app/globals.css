@@ -5,6 +5,147 @@
   --pink: #e55978;
   --lilac: #f3e9f6;
 }
+.onboarding {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 30px 20px 70px;
+}
+.onboarding header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.progress {
+  height: 6px;
+  background: var(--lilac);
+  border-radius: 9px;
+  margin: 22px 0;
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+}
+.onboarding-card {
+  background: #fff;
+  border: 1px solid #eee3e8;
+  border-radius: 18px;
+  padding: clamp(24px, 6vw, 48px);
+  box-shadow: 0 8px 30px #42202b0a;
+}
+.onboarding-card h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 7vw, 52px);
+  letter-spacing: -2px;
+}
+.onboarding-card p {
+  line-height: 1.6;
+  color: var(--muted);
+}
+.onboarding label,
+.onboarding fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  border: 0;
+  padding: 0;
+  font-weight: 700;
+}
+.onboarding input,
+.onboarding textarea {
+  font: inherit;
+  border: 1px solid #d9ccd2;
+  border-radius: 9px;
+  padding: 12px;
+  background: #fff;
+}
+.onboarding textarea {
+  min-height: 90px;
+}
+.avatars,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.avatar,
+.choices button,
+.option {
+  border: 1px solid #d9ccd2;
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.avatar:nth-child(1) {
+  background: #f5b0ad;
+}
+.avatar:nth-child(2) {
+  background: #d8c3ea;
+}
+.avatar:nth-child(3) {
+  background: #bce6d4;
+}
+.avatar:nth-child(4) {
+  background: #bcdff3;
+}
+.avatar:nth-child(5) {
+  background: #f6db91;
+}
+.avatar:nth-child(6) {
+  background: #f5c6a9;
+}
+.selected,
+.chosen {
+  border-color: var(--pink) !important;
+  box-shadow: 0 0 0 2px #f9d7e0;
+}
+.option {
+  display: flex !important;
+  grid-template-columns: auto 1fr !important;
+  align-items: flex-start;
+  font-weight: 400 !important;
+}
+.option small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.verified {
+  padding: 11px;
+  background: #eff8f3;
+  border-radius: 8px;
+  color: #276548 !important;
+}
+.onboarding footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 32px;
+}
+.onboarding footer button,
+.onboarding footer a {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  background: var(--pink);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.onboarding footer button:first-child {
+  background: #eee8ec;
+  color: var(--ink);
+}
 * {
   box-sizing: border-box;
 }

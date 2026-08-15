@@ -11,28 +11,38 @@ export class ProfilesService {
   ) {}
 
   async getMine(userId: string) {
-    const profile = await this.prisma.profile.findUnique({
-      where: { userId },
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
       select: {
-        displayName: true,
-        dateOfBirth: true,
-        courseProgram: true,
-        academicYear: true,
-        bio: true,
-        interests: true,
-        connectionIntents: true,
+        profile: {
+          select: {
+            displayName: true,
+            profilePhotoId: true,
+            dateOfBirth: true,
+            courseProgram: true,
+            academicYear: true,
+            bio: true,
+            interests: true,
+            connectionIntents: true,
+          },
+        },
+        privacySettings: { select: { discoveryEnabled: true, exploreIndiaVisible: true } },
+        collegeVerification: {
+          select: { status: true, college: { select: { officialName: true } } },
+        },
       },
     });
-    if (!profile) throw new NotFoundException('Profile not found');
-    return this.presenter.toOwn(profile);
+    if (!user?.profile) throw new NotFoundException('Profile not found');
+    return this.presenter.toOwner(user);
   }
 
   async updateMine(userId: string, input: UpdateProfileDto) {
     if (input.dateOfBirth) this.assertAdult(input.dateOfBirth);
-    const profile = await this.prisma.profile.update({
+    await this.prisma.profile.update({
       where: { userId },
       data: {
         displayName: input.displayName?.trim(),
+        profilePhotoId: input.profilePhotoId,
         dateOfBirth: input.dateOfBirth,
         bio: input.bio?.trim(),
         courseProgram: input.courseProgram?.trim(),
@@ -41,7 +51,7 @@ export class ProfilesService {
         connectionIntents: input.connectionIntents,
       },
     });
-    return this.presenter.toOwn(profile);
+    return this.getMine(userId);
   }
 
   async getPublic(viewerUserId: string, targetUserId: string) {
@@ -52,6 +62,7 @@ export class ProfilesService {
         profile: {
           select: {
             displayName: true,
+            profilePhotoId: true,
             dateOfBirth: true,
             courseProgram: true,
             academicYear: true,
