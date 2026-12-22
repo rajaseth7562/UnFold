@@ -1,7 +1,8 @@
 # UnFold
 
-A campus-first social connection platform for students at Indian colleges and institutes. Campusly supports friendship, social discovery, and dating without promising a romantic outcome. The existing AQI project in the parent directory is intentionally untouched.
-
+Meet Unfold — the verified campus social platform built exclusively for college students.
+Discover classmates, join clubs, stay in the loop on campus events, and build real friendships or connections within a trusted student community.
+Your campus, your people — all in one place.
 ## Prerequisites
 
 Node.js 22+ and pnpm 10+. Copy `.env.example` to `.env` before running database commands.
