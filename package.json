@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @dating/api prisma:generate",
-    "db:migrate": "pnpm --filter @dating/api prisma:migrate"
+    "db:migrate": "pnpm --filter @dating/api prisma:migrate",
+    "make-admin": "pnpm --filter @dating/api exec ts-node src/scripts/make-admin.ts"
   },
   "devDependencies": {
     "prettier": "^3.5.3"

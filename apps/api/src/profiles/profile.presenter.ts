@@ -2,6 +2,7 @@ type PublicProfileSource = {
   profile: {
     displayName: string | null;
     profilePhotoId: string | null;
+    avatarConfig: import('@prisma/client/runtime/library').JsonValue;
     dateOfBirth: Date | null;
     courseProgram: string | null;
     academicYear: number | null;
@@ -27,6 +28,7 @@ export class ProfilePresenter {
     return {
       displayName: source.displayName,
       profilePhotoId: source.profilePhotoId,
+      avatarConfig: source.avatarConfig,
       dateOfBirth: source.dateOfBirth,
       courseProgram: source.courseProgram,
       academicYear: source.academicYear,
@@ -40,9 +42,14 @@ export class ProfilePresenter {
     const profile = this.toOwn(source.profile);
     if (!profile) return null;
     const verified = source.collegeVerification?.status === 'VERIFIED';
+    const hasAvatarConfig = Boolean(profile.avatarConfig);
+    const hasRealPhoto = Boolean(
+      profile.profilePhotoId && !profile.profilePhotoId.startsWith('AVATAR_'),
+    );
+
     const completed = [
       ['displayName', Boolean(profile.displayName?.trim())],
-      ['profilePhoto', Boolean(profile.profilePhotoId)],
+      ['profilePhoto', hasAvatarConfig || hasRealPhoto],
       ['verifiedCollege', verified],
       ['courseProgram', Boolean(profile.courseProgram?.trim())],
       ['academicYear', profile.academicYear !== null],
@@ -76,6 +83,7 @@ export class ProfilePresenter {
     return {
       displayName: source.profile.displayName,
       profilePhotoId: source.profile.profilePhotoId,
+      avatarConfig: source.profile.avatarConfig,
       age: source.profile.dateOfBirth ? this.ageFromDateOfBirth(source.profile.dateOfBirth) : null,
       collegeName: verified ? (source.collegeVerification?.college.officialName ?? null) : null,
       isCampusVerified: verified,

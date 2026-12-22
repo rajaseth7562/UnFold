@@ -9,7 +9,7 @@ export class AdminService {
 
   createCollege(input: CreateCollegeDto) {
     if (input.countryCode.toUpperCase() !== 'IN')
-      throw new BadRequestException('Campusly supports Indian institutions only');
+      throw new BadRequestException('Unfold supports Indian institutions only');
     return this.prisma.college.create({
       data: {
         ...input,

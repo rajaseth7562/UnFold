@@ -46,49 +46,139 @@ enum ConnectionIntent {
   OPEN_TO_SEEING_WHERE_IT_GOES
 }
 
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportTargetType {
+  USER
+  EVENT
+  CLUB
+  OTHER
+}
+
+enum AdminAction {
+  SUSPEND_USER
+  UNSUSPEND_USER
+  BAN_USER
+  REVOKE_VERIFICATION
+  DELETE_USER
+  UPDATE_COLLEGE
+  RESOLVE_REPORT
+  DELETE_EVENT
+  DELETE_CLUB
+  OTHER
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum EventCategory {
+  ACADEMIC
+  TECHNOLOGY
+  CULTURAL
+  SPORTS
+  CLUB_COMMUNITY
+  WORKSHOP
+  COMPETITION
+  SOCIAL
+  CAREER
+  OTHER
+}
+
+enum EventParticipationStatus {
+  INTERESTED
+  GOING
+}
+
+enum ClubCategory {
+  ACADEMIC
+  TECHNOLOGY
+  CULTURAL
+  SPORTS
+  ARTS
+  PHOTOGRAPHY
+  LITERARY
+  ENTREPRENEURSHIP
+  SOCIAL_SERVICE
+  CAREER
+  GAMING
+  OTHER
+}
+
+enum MembershipStatus {
+  MEMBER
+  PENDING
+}
+
 model User {
-  id           String     @id @default(uuid()) @db.Uuid
-  email        String     @unique @db.VarChar(320)
-  passwordHash String     @map("password_hash") @db.VarChar(255)
-  status       UserStatus @default(ACTIVE)
-  role         UserRole   @default(MEMBER)
-  ageEligibilityConfirmedAt DateTime? @map("age_eligibility_confirmed_at")
-  profile      Profile?
-  collegeVerification CollegeVerification?
-  privacySettings PrivacySettings?
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  id                        String               @id @default(uuid()) @db.Uuid
+  email                     String               @unique @db.VarChar(320)
+  passwordHash              String               @map("password_hash") @db.VarChar(255)
+  status                    UserStatus           @default(ACTIVE)
+  role                      UserRole             @default(MEMBER)
+  ageEligibilityConfirmedAt DateTime?            @map("age_eligibility_confirmed_at")
+  profile                   Profile?
+  collegeVerification       CollegeVerification?
+  privacySettings           PrivacySettings?
+  eventsCreated             Event[]
+  eventParticipations       EventParticipation[]
+  clubsOwned                Club[]               @relation("ClubOwner")
+  clubMemberships           ClubMembership[]
+  reportsSubmitted          Report[]             @relation("ReportedBy")
+  reportsResolved           Report[]             @relation("ResolvedBy")
+  auditLogs                 AuditLog[]
+  connectionsSent           Connection[]         @relation("ConnectionsSent")
+  connectionsReceived       Connection[]         @relation("ConnectionsReceived")
+  conversationsAsA          Conversation[]       @relation("ConversationsA")
+  conversationsAsB          Conversation[]       @relation("ConversationsB")
+  messagesSent              Message[]            @relation("MessagesSent")
+  passwordResets            PasswordReset[]
+  createdAt                 DateTime             @default(now()) @map("created_at")
+  updatedAt                 DateTime             @updatedAt @map("updated_at")
 
   @@map("users")
 }
 
 model PrivacySettings {
-  id                   String   @id @default(uuid()) @db.Uuid
-  userId               String   @unique @map("user_id") @db.Uuid
-  discoveryEnabled     Boolean  @default(false) @map("discovery_enabled")
-  myCampusVisible      Boolean  @default(true) @map("my_campus_visible")
-  exploreIndiaVisible  Boolean  @default(false) @map("explore_india_visible")
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @unique @map("user_id") @db.Uuid
+  discoveryEnabled    Boolean  @default(false) @map("discovery_enabled")
+  myCampusVisible     Boolean  @default(true) @map("my_campus_visible")
+  exploreIndiaVisible Boolean  @default(false) @map("explore_india_visible")
+  preferences         Json?
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("privacy_settings")
 }
 
 model College {
-  id            String                @id @default(uuid()) @db.Uuid
-  officialName  String                @unique @map("official_name") @db.VarChar(200)
-  shortName     String?               @map("short_name") @db.VarChar(80)
-  type          CollegeType
-  city          String                @db.VarChar(100)
-  state         String                @db.VarChar(100)
-  countryCode   String                @default("IN") @map("country_code") @db.Char(2)
-  isActive      Boolean               @default(true) @map("is_active")
-  domains       CollegeDomain[]
-  verifications CollegeVerification[]
+  id                   String                @id @default(uuid()) @db.Uuid
+  officialName         String                @unique @map("official_name") @db.VarChar(200)
+  shortName            String?               @map("short_name") @db.VarChar(80)
+  type                 CollegeType
+  city                 String                @db.VarChar(100)
+  state                String                @db.VarChar(100)
+  countryCode          String                @default("IN") @map("country_code") @db.Char(2)
+  isActive             Boolean               @default(true) @map("is_active")
+  domains              CollegeDomain[]
+  verifications        CollegeVerification[]
   verificationAttempts VerificationAttempt[]
-  createdAt     DateTime              @default(now()) @map("created_at")
-  updatedAt     DateTime              @updatedAt @map("updated_at")
+  events               Event[]
+  clubs                Club[]
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  aisheCode            String?               @unique @map("aishe_code") @db.VarChar(50)
+  district             String?               @db.VarChar(100)
 
   @@index([countryCode, isActive])
   @@map("colleges")
@@ -107,55 +197,272 @@ model CollegeDomain {
 }
 
 model CollegeVerification {
-  id        String                   @id @default(uuid()) @db.Uuid
-  userId    String                   @unique @map("user_id") @db.Uuid
-  collegeId String                   @map("college_id") @db.Uuid
-  status    CollegeVerificationStatus @default(UNVERIFIED)
-  method    VerificationMethod?      
-  expiresAt DateTime?                @map("expires_at")
-  verifiedAt DateTime?               @map("verified_at")
-  createdAt DateTime                 @default(now()) @map("created_at")
-  updatedAt DateTime                 @updatedAt @map("updated_at")
-  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  college   College                  @relation(fields: [collegeId], references: [id], onDelete: Restrict)
-  attempts  VerificationAttempt[]
+  id                     String                    @id @default(uuid()) @db.Uuid
+  userId                 String                    @unique @map("user_id") @db.Uuid
+  collegeId              String                    @map("college_id") @db.Uuid
+  status                 CollegeVerificationStatus @default(UNVERIFIED)
+  method                 VerificationMethod?
+  expiresAt              DateTime?                 @map("expires_at")
+  verifiedAt             DateTime?                 @map("verified_at")
+  institutionalEmailHash String?                   @unique @map("institutional_email_hash") @db.VarChar(64)
+  createdAt              DateTime                  @default(now()) @map("created_at")
+  updatedAt              DateTime                  @updatedAt @map("updated_at")
+  user                   User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college                College                   @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+  attempts               VerificationAttempt[]
 
   @@index([collegeId, status])
   @@map("college_verifications")
 }
 
 model VerificationAttempt {
-  id                   String              @id @default(uuid()) @db.Uuid
+  id                    String              @id @default(uuid()) @db.Uuid
   collegeVerificationId String              @map("college_verification_id") @db.Uuid
-  collegeId            String              @map("college_id") @db.Uuid
-  emailCiphertext      String              @map("email_ciphertext") @db.Text
-  codeHash             String              @map("code_hash") @db.VarChar(255)
-  failedCodeAttempts   Int                 @default(0) @map("failed_code_attempts")
-  expiresAt            DateTime            @map("expires_at")
-  consumedAt           DateTime?           @map("consumed_at")
-  invalidatedAt        DateTime?           @map("invalidated_at")
-  createdAt            DateTime            @default(now()) @map("created_at")
-  verification         CollegeVerification @relation(fields: [collegeVerificationId], references: [id], onDelete: Cascade)
-  college              College             @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+  collegeId             String              @map("college_id") @db.Uuid
+  emailCiphertext       String              @map("email_ciphertext") @db.Text
+  codeHash              String              @map("code_hash") @db.VarChar(255)
+  failedCodeAttempts    Int                 @default(0) @map("failed_code_attempts")
+  expiresAt             DateTime            @map("expires_at")
+  consumedAt            DateTime?           @map("consumed_at")
+  invalidatedAt         DateTime?           @map("invalidated_at")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  verification          CollegeVerification @relation(fields: [collegeVerificationId], references: [id], onDelete: Cascade)
+  college               College             @relation(fields: [collegeId], references: [id], onDelete: Restrict)
 
   @@index([collegeVerificationId, collegeId, expiresAt])
   @@map("verification_attempts")
 }
 
+model PasswordReset {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  email          String    @db.VarChar(320)
+  otpHash        String    @map("otp_hash") @db.VarChar(255)
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  expiresAt      DateTime  @map("expires_at")
+  consumedAt     DateTime? @map("consumed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, createdAt])
+  @@map("password_resets")
+}
+
 model Profile {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @unique @map("user_id") @db.Uuid
-  displayName String?  @map("display_name") @db.VarChar(80)
-  profilePhotoId String? @map("profile_photo_id") @db.VarChar(32)
-  dateOfBirth DateTime? @map("date_of_birth") @db.Date
-  bio         String?  @db.VarChar(500)
-  courseProgram String? @map("course_program") @db.VarChar(120)
-  academicYear Int?    @map("academic_year")
-  interests   String[] @default([])
+  id                String             @id @default(uuid()) @db.Uuid
+  userId            String             @unique @map("user_id") @db.Uuid
+  displayName       String?            @map("display_name") @db.VarChar(80)
+  profilePhotoId    String?            @map("profile_photo_id") @db.VarChar(255)
+  avatarConfig      Json?              @map("avatar_config")
+  dateOfBirth       DateTime?          @map("date_of_birth") @db.Date
+  bio               String?            @db.VarChar(500)
+  courseProgram     String?            @map("course_program") @db.VarChar(120)
+  academicYear      Int?               @map("academic_year")
+  interests         String[]           @default([])
   connectionIntents ConnectionIntent[] @default([]) @map("connection_intents")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
 
   @@map("profiles")
+}
+
+model Event {
+  id               String          @id @default(uuid()) @db.Uuid
+  name             String          @db.VarChar(255)
+  creatorId        String          @map("creator_id") @db.Uuid
+  collegeId        String          @map("college_id") @db.Uuid
+  shortDescription String?         @map("short_description") @db.VarChar(500)
+  description      String?         @db.Text
+  organizerName    String?         @map("organizer_name") @db.VarChar(255)
+  imageId          String?         @map("image_id") @db.VarChar(255)
+  startTime        DateTime        @map("start_time")
+  endTime          DateTime?       @map("end_time")
+  location         String?         @db.VarChar(255)
+  category         EventCategory   @default(OTHER)
+  status           EventStatus     @default(UPCOMING)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  creator          User            @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  college          College         @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  organizerClubId  String?         @map("organizer_club_id") @db.Uuid
+  organizerClub    Club?           @relation(fields: [organizerClubId], references: [id], onDelete: SetNull)
+  participations   EventParticipation[]
+  images           EventImage[]
+
+  @@index([collegeId])
+  @@index([startTime])
+  @@map("events")
+}
+
+model EventImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  url       String   @db.VarChar(255)
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@map("event_images")
+}
+
+model EventParticipation {
+  id        String                   @id @default(uuid()) @db.Uuid
+  eventId   String                   @map("event_id") @db.Uuid
+  userId    String                   @map("user_id") @db.Uuid
+  status    EventParticipationStatus
+  createdAt DateTime                 @default(now()) @map("created_at")
+  updatedAt DateTime                 @updatedAt @map("updated_at")
+
+  event     Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@map("event_participations")
+}
+
+model Club {
+  id               String       @id @default(uuid()) @db.Uuid
+  name             String       @db.VarChar(255)
+  shortDescription String       @map("short_description") @db.VarChar(255)
+  description      String       @db.Text
+  category         ClubCategory @default(OTHER)
+  logoId           String?      @map("logo_id") @db.VarChar(255)
+  coverId          String?      @map("cover_id") @db.VarChar(255)
+  
+  ownerId          String       @map("owner_id") @db.Uuid
+  collegeId        String       @map("college_id") @db.Uuid
+  status           String       @default("ACTIVE") @db.VarChar(50)
+
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  owner            User         @relation("ClubOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  college          College      @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  members          ClubMembership[]
+  events           Event[]
+
+  @@index([collegeId])
+  @@map("clubs")
+}
+
+model ClubMembership {
+  id        String           @id @default(uuid()) @db.Uuid
+  clubId    String           @map("club_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  status    MembershipStatus @default(MEMBER)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  club      Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clubId, userId])
+  @@index([userId])
+  @@map("club_memberships")
+}
+
+model Report {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporterId     String           @map("reporter_id") @db.Uuid
+  targetId       String           @map("target_id") @db.Uuid
+  targetType     ReportTargetType @map("target_type")
+  reason         String           @db.VarChar(500)
+  status         ReportStatus     @default(OPEN)
+  resolutionNote String?          @map("resolution_note") @db.Text
+  resolvedById   String?          @map("resolved_by_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  reporter       User             @relation("ReportedBy", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy     User?            @relation("ResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("reports")
+}
+
+model AuditLog {
+  id             String      @id @default(uuid()) @db.Uuid
+  adminId        String      @map("admin_id") @db.Uuid
+  action         AdminAction
+  targetResource String?     @map("target_resource") @db.VarChar(255)
+  metadata       Json?
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  admin          User        @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId, createdAt])
+  @@map("audit_logs")
+}
+
+enum ConnectionStatus {
+  PENDING
+  CONNECTED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  GIF
+  STICKER
+}
+
+model Connection {
+  id          String           @id @default(uuid()) @db.Uuid
+  senderId    String           @map("sender_id") @db.Uuid
+  recipientId String           @map("recipient_id") @db.Uuid
+  status      ConnectionStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  sender      User             @relation("ConnectionsSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User             @relation("ConnectionsReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, recipientId])
+  @@map("connections")
+}
+
+model Conversation {
+  id             String    @id @default(uuid()) @db.Uuid
+  participantAId String    @map("participant_a_id") @db.Uuid
+  participantBId String    @map("participant_b_id") @db.Uuid
+  participantAMuted     Boolean   @default(false) @map("participant_a_muted")
+  participantBMuted     Boolean   @default(false) @map("participant_b_muted")
+  participantAClearedAt DateTime? @map("participant_a_cleared_at")
+  participantBClearedAt DateTime? @map("participant_b_cleared_at")
+  participantADeletedAt DateTime? @map("participant_a_deleted_at")
+  participantBDeletedAt DateTime? @map("participant_b_deleted_at")
+  participantABlocked   Boolean   @default(false) @map("participant_a_blocked")
+  participantBBlocked   Boolean   @default(false) @map("participant_b_blocked")
+  participantATheme     String?   @map("participant_a_theme")
+  participantBTheme     String?   @map("participant_b_theme")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  
+  participantA   User      @relation("ConversationsA", fields: [participantAId], references: [id], onDelete: Cascade)
+  participantB   User      @relation("ConversationsB", fields: [participantBId], references: [id], onDelete: Cascade)
+  messages       Message[]
+
+  @@unique([participantAId, participantBId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  type           MessageType  @default(TEXT)
+  content        String       @db.Text
+  metadata       Json?
+  isRead         Boolean      @default(false) @map("is_read")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }

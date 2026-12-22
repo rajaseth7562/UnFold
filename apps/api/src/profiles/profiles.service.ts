@@ -18,6 +18,7 @@ export class ProfilesService {
           select: {
             displayName: true,
             profilePhotoId: true,
+            avatarConfig: true,
             dateOfBirth: true,
             courseProgram: true,
             academicYear: true,
@@ -42,7 +43,12 @@ export class ProfilesService {
       where: { userId },
       data: {
         displayName: input.displayName?.trim(),
-        profilePhotoId: input.profilePhotoId,
+        profilePhotoId: input.profilePhotoId !== undefined ? input.profilePhotoId : undefined,
+        avatarConfig:
+          input.avatarConfig !== undefined
+            ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (input.avatarConfig as any)
+            : undefined,
         dateOfBirth: input.dateOfBirth,
         bio: input.bio?.trim(),
         courseProgram: input.courseProgram?.trim(),
@@ -63,6 +69,7 @@ export class ProfilesService {
           select: {
             displayName: true,
             profilePhotoId: true,
+            avatarConfig: true,
             dateOfBirth: true,
             courseProgram: true,
             academicYear: true,
@@ -80,7 +87,25 @@ export class ProfilesService {
     if (!user?.profile || !user.privacySettings?.discoveryEnabled) {
       throw new NotFoundException('Public profile not found');
     }
-    return this.presenter.toPublic(user);
+
+    const connection = await this.prisma.connection.findFirst({
+      where: {
+        OR: [
+          { senderId: viewerUserId, recipientId: targetUserId },
+          { senderId: targetUserId, recipientId: viewerUserId },
+        ],
+      },
+    });
+
+    let connectionStatus = 'NONE';
+    if (connection) {
+      if (connection.status === 'CONNECTED') connectionStatus = 'CONNECTED';
+      else if (connection.senderId === viewerUserId) connectionStatus = 'PENDING_SENT';
+      else connectionStatus = 'PENDING_RECEIVED';
+    }
+
+    const result = this.presenter.toPublic(user);
+    return { ...result, connectionStatus };
   }
 
   private assertAdult(dateOfBirth: Date) {

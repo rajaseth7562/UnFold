@@ -10,10 +10,15 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { PrivacyModule } from './privacy/privacy.module';
 import { VerificationModule } from './verification/verification.module';
-
+import { DiscoverModule } from './discover/discover.module';
+import { ConnectionsModule } from './connections/connections.module';
+import { MessagesModule } from './messages/messages.module';
+import { ReportsModule } from './reports/reports.module';
+import { EventsModule } from './events/events.module';
+import { ClubsModule } from './clubs/clubs.module';
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, cache: true }),
+    ConfigModule.forRoot({ isGlobal: true, cache: true, envFilePath: '../../.env' }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AdminModule,
@@ -23,6 +28,12 @@ import { VerificationModule } from './verification/verification.module';
     PrivacyModule,
     VerificationModule,
     HealthModule,
+    DiscoverModule,
+    ConnectionsModule,
+    MessagesModule,
+    ReportsModule,
+    EventsModule,
+    ClubsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

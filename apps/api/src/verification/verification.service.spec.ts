@@ -1,4 +1,4 @@
-import * as bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcrypt';
 import { BadRequestException } from '@nestjs/common';
 import { VerificationService } from './verification.service';
 

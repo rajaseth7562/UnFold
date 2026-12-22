@@ -4,6 +4,7 @@ type PrivacySource = {
   discoveryEnabled: boolean;
   myCampusVisible: boolean;
   exploreIndiaVisible: boolean;
+  preferences?: any;
 };
 
 export class PrivacyPresenter {
@@ -11,6 +12,9 @@ export class PrivacyPresenter {
     return {
       discoveryPreference: this.preferenceFrom(source),
       discoveryEnabled: source.discoveryEnabled,
+      myCampusVisible: source.myCampusVisible,
+      exploreIndiaVisible: source.exploreIndiaVisible,
+      preferences: source.preferences,
     };
   }
 

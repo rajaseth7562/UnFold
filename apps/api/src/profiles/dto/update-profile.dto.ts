@@ -6,7 +6,6 @@ import {
   IsArray,
   IsDate,
   IsEnum,
-  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -37,8 +36,11 @@ export class UpdateProfileDto {
   displayName?: string;
 
   @IsOptional()
-  @IsIn(PROFILE_PHOTO_IDS)
-  profilePhotoId?: ProfilePhotoId;
+  @IsString()
+  profilePhotoId?: string;
+
+  @IsOptional()
+  avatarConfig?: import('@prisma/client/runtime/library').InputJsonValue;
 
   @IsOptional()
   @Type(() => Date)

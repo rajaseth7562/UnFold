@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Campusly — Meet people from your campus',
+  title: 'Unfold — Meet people from your campus',
   description: 'A campus-first social connection platform for students in India.',
 };
 

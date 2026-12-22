@@ -6,6 +6,7 @@ describe('ProfilePresenter', () => {
     profile: {
       displayName: 'Aarav',
       profilePhotoId: 'AVATAR_CORAL',
+      avatarConfig: null,
       dateOfBirth: new Date('2003-01-01'),
       courseProgram: 'Computer Science',
       academicYear: 3,
@@ -34,6 +35,7 @@ describe('ProfilePresenter', () => {
     expect(Object.keys(publicProfile ?? {})).toEqual([
       'displayName',
       'profilePhotoId',
+      'avatarConfig',
       'age',
       'collegeName',
       'isCampusVerified',
@@ -75,7 +77,12 @@ describe('ProfilePresenter', () => {
   it('derives completion and missing fields on the server', () => {
     const owner = presenter.toOwner({
       ...source,
-      profile: { ...source.profile, profilePhotoId: null, interests: ['Music'] },
+      profile: {
+        ...source.profile,
+        profilePhotoId: null,
+        avatarConfig: null,
+        interests: ['Music'],
+      },
       privacySettings: { discoveryEnabled: false, exploreIndiaVisible: false },
     });
     expect(owner?.completion).toEqual(

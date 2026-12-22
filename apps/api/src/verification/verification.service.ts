@@ -5,7 +5,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
+import * as bcrypt from 'bcrypt';
+import type { CollegeDomain } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfirmEmailVerificationDto } from './dto/confirm-email-verification.dto';
 import { SelectCollegeDto } from './dto/select-college.dto';
@@ -81,9 +83,21 @@ export class VerificationService {
     if (!verification) throw new BadRequestException('Select a college before verifying it');
     const email = input.institutionalEmail.trim().toLowerCase();
     const domain = email.split('@')[1];
-    if (!domain || !verification.college.domains.some((entry) => entry.domain === domain)) {
+    if (
+      !domain ||
+      !verification.college.domains.some((entry: CollegeDomain) => entry.domain === domain)
+    ) {
       throw new BadRequestException('Use an approved email domain for the selected college');
     }
+
+    const emailHash = crypto.createHash('sha256').update(email).digest('hex');
+    const existing = await this.prisma.collegeVerification.findUnique({
+      where: { institutionalEmailHash: emailHash },
+    });
+    if (existing && existing.userId !== userId && existing.status === 'VERIFIED') {
+      throw new BadRequestException('This college email is already linked to an Unfold account.');
+    }
+
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const sentRecently = await this.prisma.verificationAttempt.count({
       where: { collegeVerificationId: verification.id, createdAt: { gte: hourAgo } },
@@ -144,17 +158,44 @@ export class VerificationService {
       });
       throw new BadRequestException('Invalid verification code');
     }
+    const email = this.crypto.decrypt(attempt.emailCiphertext).trim().toLowerCase();
+    const emailHash = crypto.createHash('sha256').update(email).digest('hex');
+
+    const existing = await this.prisma.collegeVerification.findUnique({
+      where: { institutionalEmailHash: emailHash },
+    });
+    if (existing && existing.userId !== userId && existing.status === 'VERIFIED') {
+      throw new BadRequestException('This college email is already linked to an Unfold account.');
+    }
+
     const now = new Date();
-    await this.prisma.$transaction([
-      this.prisma.verificationAttempt.update({
-        where: { id: attempt.id },
-        data: { consumedAt: now },
-      }),
-      this.prisma.collegeVerification.update({
-        where: { id: verification.id },
-        data: { status: 'VERIFIED', method: 'EMAIL_DOMAIN', verifiedAt: now },
-      }),
-    ]);
+    try {
+      await this.prisma.$transaction([
+        this.prisma.verificationAttempt.update({
+          where: { id: attempt.id },
+          data: { consumedAt: now },
+        }),
+        this.prisma.collegeVerification.update({
+          where: { id: verification.id },
+          data: {
+            status: 'VERIFIED',
+            method: 'EMAIL_DOMAIN',
+            verifiedAt: now,
+            institutionalEmailHash: emailHash,
+          },
+        }),
+      ]);
+    } catch (e: unknown) {
+      if (
+        typeof e === 'object' &&
+        e !== null &&
+        'code' in e &&
+        (e as Record<string, unknown>).code === 'P2002'
+      ) {
+        throw new BadRequestException('This college email is already linked to an Unfold account.');
+      }
+      throw e;
+    }
     return { status: 'VERIFIED' as const };
   }
 }

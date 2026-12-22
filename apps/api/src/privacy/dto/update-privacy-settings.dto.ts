@@ -19,4 +19,7 @@ export class UpdatePrivacySettingsDto {
   @IsOptional()
   @IsBoolean()
   exploreIndiaVisible?: boolean;
+
+  @IsOptional()
+  preferences?: any;
 }

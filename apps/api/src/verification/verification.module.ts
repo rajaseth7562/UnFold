@@ -13,5 +13,6 @@ import { VerificationMailerService } from './verification-mailer.service';
     VerificationCodeService,
     VerificationMailerService,
   ],
+  exports: [VerificationMailerService, VerificationCodeService],
 })
 export class VerificationModule {}
