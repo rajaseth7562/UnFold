@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import * as https from 'https';
 
 const prisma = new PrismaClient();
@@ -12,7 +12,7 @@ function fetchJson(url: string): Promise<any> {
         res.on('end', () => {
           try {
             resolve(JSON.parse(data));
-          } catch (e) {
+          } catch {
             resolve(null);
           }
         });
@@ -25,7 +25,29 @@ function normalizeName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+  );
+}
+
 async function main() {
+  const allowNetwork =
+    process.argv.includes('--allow-network') || process.env.ALLOW_NETWORK_SEED === 'true';
+
+  if (!allowNetwork) {
+    console.log(
+      'Skipping external dataset fetch (disabled by default to protect existing data).',
+    );
+    console.log(
+      'To copy colleges safely between databases, use apps/api/prisma/copy-colleges.ts.',
+    );
+    console.log(
+      'If you intentionally want to fetch external datasets, re-run with --allow-network or ALLOW_NETWORK_SEED=true.',
+    );
+    return;
+  }
+
   console.log('Fetching datasets...');
   const [hipoData, aisheData] = await Promise.all([
     fetchJson(
@@ -50,84 +72,130 @@ async function main() {
 
   // Pre-process AISHE for fast matching
   for (const item of aisheData) {
-    if (item.name && item.aishe_code) {
-      const norm = normalizeName(item.name);
-      nameMap.set(norm, item.aishe_code);
+    const rawName = typeof item.name === 'string' ? item.name.trim() : '';
+    const rawCode = typeof item.aishe_code === 'string' ? item.aishe_code.trim() : '';
+    if (rawName && rawCode) {
+      const norm = normalizeName(rawName);
+      nameMap.set(norm, rawCode);
       exactMap.set(norm, item);
     }
   }
 
   console.log('Phase 1: Upserting Hipolabs domains...');
   let hipoImported = 0;
+  let hipoConflicts = 0;
   for (const h of indianHipo) {
-    if (!h.name) continue;
+    const rawName = typeof h.name === 'string' ? h.name.trim() : '';
+    if (!rawName) continue;
 
     // Check if we can find an AISHE match
-    const norm = normalizeName(h.name);
-    let aisheCode = nameMap.get(norm) || null;
-    let district = null;
-    let city = h['state-province'] || 'Unknown City'; // fallback
+    const norm = normalizeName(rawName);
+    const aisheCode = nameMap.get(norm)?.trim() || null;
+    let district: string | null = null;
+    const rawState =
+      typeof h['state-province'] === 'string' ? h['state-province'].trim() : '';
+    let city = rawState || 'Unknown City'; // fallback
 
     if (aisheCode) {
       const a = exactMap.get(norm);
-      district = a.district || null;
-      if (a.district) city = a.district; // Use district as city if available
+      const rawDistrict = typeof a?.district === 'string' ? a.district.trim() : '';
+      district = rawDistrict || null;
+      if (district) city = district; // Use district as city if available
     }
 
-    const officialName = h.name.substring(0, 200);
+    const officialName = rawName.substring(0, 200).trim();
+    if (!officialName) continue;
 
-    const created = await prisma.college.upsert({
-      where: { officialName },
-      update: {
-        aisheCode,
-        district,
-      },
-      create: {
-        officialName,
-        type: 'UNIVERSITY', // Hipolabs is mostly universities
-        city,
-        state: h['state-province'] || 'Unknown State',
-        aisheCode,
-        district,
-      },
-    });
+    // Never overwrite existing aisheCode or district with null
+    const updateData: Prisma.CollegeUpdateInput = {};
+    if (aisheCode) updateData.aisheCode = aisheCode;
+    if (district) updateData.district = district;
+
+    let collegeId: string;
+    try {
+      const existing = await prisma.college.findUnique({
+        where: { officialName },
+        select: { id: true, aisheCode: true, district: true },
+      });
+
+      if (existing) {
+        collegeId = existing.id;
+        const safeUpdate: Prisma.CollegeUpdateInput = {};
+        if (!existing.aisheCode && aisheCode) safeUpdate.aisheCode = aisheCode;
+        if (!existing.district && district) safeUpdate.district = district;
+        if (Object.keys(safeUpdate).length > 0) {
+          await prisma.college.update({ where: { id: existing.id }, data: safeUpdate });
+        }
+      } else {
+        const created = await prisma.college.upsert({
+          where: { officialName },
+          update: updateData,
+          create: {
+            officialName,
+            type: 'UNIVERSITY', // Hipolabs is mostly universities
+            city: city.substring(0, 100),
+            state: (rawState || 'Unknown State').substring(0, 100),
+            aisheCode,
+            district: district ? district.substring(0, 100) : null,
+          },
+          select: { id: true },
+        });
+        collegeId = created.id;
+      }
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        hipoConflicts++;
+        console.warn(`Skipping Hipolabs conflict for "${officialName}" (P2002).`);
+        continue;
+      }
+      throw error;
+    }
 
     if (h.domains && Array.isArray(h.domains)) {
-      for (const domain of h.domains) {
-        await prisma.collegeDomain.upsert({
-          where: { domain },
-          update: { isActive: true },
-          create: { domain, collegeId: created.id },
-        });
+      for (const rawDomain of h.domains) {
+        const domain = typeof rawDomain === 'string' ? rawDomain.trim().toLowerCase() : '';
+        if (!domain) continue;
+        try {
+          await prisma.collegeDomain.upsert({
+            where: { domain },
+            update: { isActive: true },
+            create: { domain, collegeId },
+          });
+        } catch (error) {
+          if (isUniqueConstraintError(error)) {
+            console.warn(`Skipping domain conflict for "${domain}" (P2002).`);
+            continue;
+          }
+          throw error;
+        }
       }
     }
     hipoImported++;
   }
-  console.log(`Imported ${hipoImported} Hipolabs institutions with domains.`);
+  console.log(
+    `Imported ${hipoImported} Hipolabs institutions with domains (${hipoConflicts} conflicts skipped).`,
+  );
 
   console.log('Phase 2: Upserting AISHE institutions (without domains)...');
 
-  // We'll process them in batches for speed. Let's do batches of 1000.
-  // Prisma doesn't have an `upsertMany`, and `createMany` skips duplicates based on unique constraints.
-  // Since we want to ignore ones that already exist by name, we can use createMany with skipDuplicates.
-
-  const aisheBatch: any[] = [];
+  const aisheBatch: Prisma.CollegeCreateManyInput[] = [];
   let aisheImported = 0;
 
   for (const a of aisheData) {
-    if (!a.name || !a.aishe_code) continue;
+    const rawName = typeof a.name === 'string' ? a.name.trim() : '';
+    const rawCode = typeof a.aishe_code === 'string' ? a.aishe_code.trim() : '';
+    if (!rawName || !rawCode) continue;
 
-    const norm = normalizeName(a.name);
-    // If it was already imported via Hipolabs, skip it in createMany.
-    // It's covered by the officialName unique constraint anyway, but we should make sure we don't blow up.
+    const rawDistrict = typeof a.district === 'string' ? a.district.trim() : '';
+    const rawState = typeof a.state === 'string' ? a.state.trim() : '';
 
     aisheBatch.push({
-      officialName: a.name.substring(0, 200),
-      aisheCode: a.aishe_code,
+      officialName: rawName.substring(0, 200).trim(),
+      aisheCode: rawCode.substring(0, 50),
       type: 'COLLEGE',
-      city: a.district || 'Unknown City',
-      state: a.state || 'Unknown State',
-      district: a.district,
+      city: (rawDistrict || 'Unknown City').substring(0, 100),
+      state: (rawState || 'Unknown State').substring(0, 100),
+      district: rawDistrict ? rawDistrict.substring(0, 100) : null,
     });
 
     if (aisheBatch.length >= 2000) {

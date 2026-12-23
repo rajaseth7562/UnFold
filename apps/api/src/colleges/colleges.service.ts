@@ -14,6 +14,8 @@ export class CollegesService {
         { officialName: { contains: q, mode: 'insensitive' } },
         { shortName: { contains: q, mode: 'insensitive' } },
         { city: { contains: q, mode: 'insensitive' } },
+        { district: { contains: q, mode: 'insensitive' } },
+        { state: { contains: q, mode: 'insensitive' } },
       ];
     }
     return this.prisma.college.findMany({

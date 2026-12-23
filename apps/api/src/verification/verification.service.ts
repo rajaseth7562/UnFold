@@ -81,6 +81,9 @@ export class VerificationService {
       include: { college: { include: { domains: { where: { isActive: true } } } } },
     });
     if (!verification) throw new BadRequestException('Select a college before verifying it');
+    if (verification.college.domains.length === 0) {
+      throw new BadRequestException("Email verification isn't available for this college yet.");
+    }
     const email = input.institutionalEmail.trim().toLowerCase();
     const domain = email.split('@')[1];
     if (

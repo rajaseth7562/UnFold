@@ -318,7 +318,7 @@ export function CollegeVerification({
             id="college-search"
             type="text"
             className="verification-search"
-            placeholder="Search by college name, short name, or city..."
+            placeholder="Search by college name, short name, city, district, or state..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
