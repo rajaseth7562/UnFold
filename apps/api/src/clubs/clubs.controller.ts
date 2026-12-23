@@ -13,7 +13,6 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-// @ts-expect-error multer is not installed with typings
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import { ClubsService } from './clubs.service';

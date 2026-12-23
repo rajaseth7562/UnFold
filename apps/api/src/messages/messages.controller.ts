@@ -15,7 +15,6 @@ import { CurrentUser, AuthenticatedUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { MessagesService } from './messages.service';
 import { FileInterceptor } from '@nestjs/platform-express';
-// @ts-expect-error multer is not installed with typings
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import { MessageType } from '@prisma/client';
